@@ -104,4 +104,4 @@ Put your voice platform's call ID in **Call ID** on every request of a call. The
 
 ## Version history
 
-- **0.1.0**: first version. Availability, bookings, calendars, calls and connect links.
+- **0.1.1**: first published version. Availability, bookings, calendars, calls and connect links.
