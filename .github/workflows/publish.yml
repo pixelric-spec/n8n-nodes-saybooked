@@ -92,8 +92,7 @@ jobs:
         #   npm uses the OIDC exchange instead.
         # Option B (token): set NPM_TOKEN in repo secrets — it is written to
         #   .npmrc here before publishing.
+        # Trusted publishing: npm checks GitHub's OIDC token for this repo and workflow, so no npm token is stored here.
         run: |
-          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          npm install -g npm@latest
           npm run release
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
