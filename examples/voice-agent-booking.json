@@ -1,0 +1,232 @@
+{
+  "name": "Voice agent books an appointment in Google Calendar or Outlook (Saybooked)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Voice agent books an appointment\n\nYour voice platform (Retell AI, Vapi, ElevenLabs, Bland) calls this workflow as a tool with the caller's own words. Saybooked books the appointment in your client's Google Calendar or Outlook, and the sentence in `say` goes back to the agent.\n\n### Set up\n1. Create a free API key at [saybooked.com/dashboard](https://saybooked.com/dashboard) and add it as a **Saybooked API** credential.\n2. Pick your client's calendar in the **Book appointment** node. Every account has a test calendar to start with.\n3. Activate the workflow and give the webhook's production URL to your voice platform as the booking tool, with the fields `day`, `time`, `name` and `phone`.",
+        "height": 460,
+        "width": 400,
+        "color": 7
+      },
+      "id": "36c62799-4c0c-450b-aa1b-c2d5e926505c",
+      "name": "Note -420",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "book-appointment",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "724ec15c-3518-4ecc-a8de-d90353a9c105",
+      "name": "Agent asks to book",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        40,
+        120
+      ],
+      "webhookId": "saybooked-book-appointment"
+    },
+    {
+      "parameters": {
+        "resource": "booking",
+        "operation": "create",
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "day": "={{ $json.body.day }}",
+        "time": "={{ $json.body.time }}",
+        "attendeeName": "={{ $json.body.name }}",
+        "attendeePhone": "={{ $json.body.phone }}",
+        "options": {
+          "callId": "={{ $json.body.call_id }}",
+          "service": "={{ $json.body.service }}"
+        },
+        "refusalsAsData": true
+      },
+      "id": "d122755b-d57c-45a7-9bf4-51896212e055",
+      "name": "Book appointment",
+      "type": "n8n-nodes-saybooked.saybooked",
+      "typeVersion": 1,
+      "position": [
+        280,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aed6c5c4-9190-4ced-982c-cc2cb0c87117",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "confirmed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "875210c4-61c1-4f0b-884c-5c7e43ba371e",
+      "name": "Booked?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "7fbf31fa-8f5f-4b54-8de0-d03739cba4a1",
+      "name": "Add your follow-up here",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        760,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"result\": $('Book appointment').item.json.say, \"confirmation_code\": $('Book appointment').item.json.confirmation_code } }}",
+        "options": {}
+      },
+      "id": "c74ecd29-14b8-4423-ab76-2a0b9136d566",
+      "name": "Tell the agent it is booked",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"result\": $json.error.say } }}",
+        "options": {}
+      },
+      "id": "f1d1479c-9544-4a96-a754-f3bb237bd95f",
+      "name": "Tell the agent what to ask",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        760,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Booked\nThe event is in the calendar and was read back from it. Add what should happen next before the answer: a row in a sheet, a CRM update, a text message to the caller.",
+        "height": 150,
+        "width": 480,
+        "color": 4
+      },
+      "id": "ffd510be-df6e-4d7a-b153-e88c17a516ae",
+      "name": "Note 700",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Not booked\nThe time was taken, or the day could be read two ways. `error.say` is a sentence for the caller with other times or a question, so the call carries on.",
+        "height": 140,
+        "width": 380,
+        "color": 3
+      },
+      "id": "8084849a-ffbc-498b-a665-ba46c67cb3fb",
+      "name": "Note 700",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Agent asks to book": {
+      "main": [
+        [
+          {
+            "node": "Book appointment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book appointment": {
+      "main": [
+        [
+          {
+            "node": "Booked?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Booked?": {
+      "main": [
+        [
+          {
+            "node": "Add your follow-up here",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tell the agent what to ask",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add your follow-up here": {
+      "main": [
+        [
+          {
+            "node": "Tell the agent it is booked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
