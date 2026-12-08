@@ -255,16 +255,6 @@ const properties: INodeProperties[] = [
 	// ------------------------------------------------------------ availability
 	calendar('availability', ['get'], true, 'The calendar to look for free times in'),
 	{
-		displayName: 'Day',
-		name: 'day',
-		type: 'string',
-		default: '',
-		placeholder: 'e.g. tomorrow, friday, 27 october',
-		description:
-			'The day the caller asked about, in their own words or as a date. Leave empty for the next free times.',
-		displayOptions: show('availability', ['get']),
-	},
-	{
 		displayName: 'Options',
 		name: 'options',
 		type: 'collection',
@@ -273,6 +263,15 @@ const properties: INodeProperties[] = [
 		displayOptions: show('availability', ['get']),
 		options: [
 			callId,
+			{
+				displayName: 'Day',
+				name: 'day',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. tomorrow, friday, 27 october',
+				description:
+					'The day the caller asked about, in their own words or as a date. Without it, the next free times.',
+			},
 			{
 				displayName: 'Duration (Minutes)',
 				name: 'durationMinutes',
@@ -292,6 +291,14 @@ const properties: INodeProperties[] = [
 			orAnyone,
 			service,
 			staff,
+			{
+				displayName: 'Return Refusals as Data',
+				name: 'refusalsAsData',
+				type: 'boolean',
+				default: true,
+				description:
+					'Whether a refused request (the time is taken, the day can be read two ways, no booking was found) is returned as data with its sentence for the caller, instead of failing the node. On when not set: a voice agent needs that sentence to carry on with the call.',
+			},
 			{
 				displayName: 'Until',
 				name: 'to',
@@ -328,25 +335,6 @@ const properties: INodeProperties[] = [
 		displayOptions: show('booking', ['create', 'reschedule']),
 	},
 	{
-		displayName: 'Attendee Name',
-		name: 'attendeeName',
-		type: 'string',
-		default: '',
-		placeholder: 'e.g. Ana Ruiz',
-		description: 'The name of the person the appointment is for',
-		displayOptions: show('booking', ['create']),
-	},
-	{
-		displayName: 'Attendee Phone',
-		name: 'attendeePhone',
-		type: 'string',
-		default: '',
-		placeholder: 'e.g. +15550100',
-		description:
-			'The phone number of the caller. With it, the caller can later move or cancel without the confirmation code.',
-		displayOptions: show('booking', ['create']),
-	},
-	{
 		displayName: 'Options',
 		name: 'options',
 		type: 'collection',
@@ -361,6 +349,23 @@ const properties: INodeProperties[] = [
 				default: '',
 				placeholder: 'name@email.com',
 				description: 'Optional. With an email, the attendee gets a calendar invitation.',
+			},
+			{
+				displayName: 'Attendee Name',
+				name: 'attendeeName',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. Ana Ruiz',
+				description: 'The name of the person the appointment is for',
+			},
+			{
+				displayName: 'Attendee Phone',
+				name: 'attendeePhone',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. +15550100',
+				description:
+					'The phone number of the caller. With it, the caller can later move or cancel without the confirmation code.',
 			},
 			callId,
 			{
@@ -387,6 +392,14 @@ const properties: INodeProperties[] = [
 				description: 'Notes written into the calendar event',
 			},
 			orAnyone,
+			{
+				displayName: 'Return Refusals as Data',
+				name: 'refusalsAsData',
+				type: 'boolean',
+				default: true,
+				description:
+					'Whether a refused request (the time is taken, the day can be read two ways, no booking was found) is returned as data with its sentence for the caller, instead of failing the node. On when not set: a voice agent needs that sentence to carry on with the call.',
+			},
 			service,
 			staff,
 			{
@@ -411,24 +424,48 @@ const properties: INodeProperties[] = [
 
 	// ------------------------------------------------------------ booking: find, reschedule, cancel
 	{
+		displayName: 'Find By',
+		name: 'findBy',
+		type: 'options',
+		noDataExpression: true,
+		options: [
+			{
+				name: 'Confirmation Code',
+				value: 'code',
+				description: 'The six-digit code the caller got when they booked',
+			},
+			{
+				name: 'Phone',
+				value: 'phone',
+				description: 'The phone number of a caller with one coming booking',
+			},
+		],
+		default: 'code',
+		displayOptions: show('booking', ['find', 'reschedule', 'cancel']),
+	},
+	{
 		displayName: 'Confirmation Code',
 		name: 'code',
 		type: 'string',
 		default: '',
+		required: true,
 		placeholder: 'e.g. 482913',
-		description:
-			'The six-digit code the caller got when they booked. Leave empty to use the phone number instead.',
-		displayOptions: show('booking', ['find', 'reschedule', 'cancel']),
+		description: 'The six-digit code the caller got when they booked',
+		displayOptions: {
+			show: { resource: ['booking'], operation: ['find', 'reschedule', 'cancel'], findBy: ['code'] },
+		},
 	},
 	{
 		displayName: 'Phone',
 		name: 'phone',
 		type: 'string',
 		default: '',
+		required: true,
 		placeholder: 'e.g. +15550100',
-		description:
-			'The phone number of the caller. Used when there is no code and the caller has one coming booking.',
-		displayOptions: show('booking', ['find', 'reschedule', 'cancel']),
+		description: 'The phone number of the caller, who has one coming booking',
+		displayOptions: {
+			show: { resource: ['booking'], operation: ['find', 'reschedule', 'cancel'], findBy: ['phone'] },
+		},
 	},
 	{
 		displayName: 'Options',
@@ -447,6 +484,14 @@ const properties: INodeProperties[] = [
 				description: 'Only look at the bookings of this calendar',
 			},
 			callId,
+			{
+				displayName: 'Return Refusals as Data',
+				name: 'refusalsAsData',
+				type: 'boolean',
+				default: true,
+				description:
+					'Whether a refused request (the time is taken, the day can be read two ways, no booking was found) is returned as data with its sentence for the caller, instead of failing the node. On when not set: a voice agent needs that sentence to carry on with the call.',
+			},
 		],
 	},
 
@@ -462,13 +507,21 @@ const properties: INodeProperties[] = [
 		displayOptions: show('booking', ['get']),
 	},
 	{
+		displayName: 'Return All',
+		name: 'returnAll',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to return all results or only up to a given limit',
+		displayOptions: show('booking', ['getAll']),
+	},
+	{
 		displayName: 'Limit',
 		name: 'limit',
 		type: 'number',
 		typeOptions: { minValue: 1 },
 		default: 50,
 		description: 'Max number of results to return',
-		displayOptions: show('booking', ['getAll']),
+		displayOptions: { show: { resource: ['booking'], operation: ['getAll'], returnAll: [false] } },
 	},
 	{
 		displayName: 'Filters',
@@ -537,13 +590,21 @@ const properties: INodeProperties[] = [
 		displayOptions: show('call', ['get']),
 	},
 	{
+		displayName: 'Return All',
+		name: 'returnAll',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to return all results or only up to a given limit',
+		displayOptions: show('call', ['getMissed']),
+	},
+	{
 		displayName: 'Limit',
 		name: 'limit',
 		type: 'number',
 		typeOptions: { minValue: 1 },
 		default: 50,
 		description: 'Max number of results to return',
-		displayOptions: show('call', ['getMissed']),
+		displayOptions: { show: { resource: ['call'], operation: ['getMissed'], returnAll: [false] } },
 	},
 	{
 		displayName: 'Filters',
@@ -642,22 +703,6 @@ const properties: INodeProperties[] = [
 		placeholder: 'e.g. lnk_a1b2c3',
 		displayOptions: show('connectLink', ['get']),
 	},
-
-	// ------------------------------------------------------------ refusals
-	{
-		displayName: 'Return Refusals as Data',
-		name: 'refusalsAsData',
-		type: 'boolean',
-		default: true,
-		description:
-			'Whether a refused request (the time is taken, the day can be read two ways, no booking was found) is returned as data with its sentence for the caller, instead of failing the node. A voice agent needs that sentence to carry on with the call.',
-		displayOptions: {
-			show: {
-				resource: ['availability', 'booking'],
-				operation: ['get', 'create', 'find', 'reschedule', 'cancel'],
-			},
-		},
-	},
 ];
 
 type Request = { method: IHttpRequestMethods; path: string; body?: IDataObject; qs?: IDataObject };
@@ -692,7 +737,7 @@ function build(
 			path: '/v1/availability',
 			body: clean({
 				calendar_id: located(context, 'calendar', i),
-				from: text('day'),
+				from: options.day,
 				to: options.to,
 				service: options.service,
 				duration_minutes: options.service ? undefined : options.durationMinutes,
@@ -708,8 +753,8 @@ function build(
 		if (operation === 'create') {
 			const options = group('options');
 			const attendee = clean({
-				name: text('attendeeName'),
-				phone: text('attendeePhone'),
+				name: options.attendeeName,
+				phone: options.attendeePhone,
 				email: options.attendeeEmail,
 			});
 			return {
@@ -739,8 +784,9 @@ function build(
 				method: 'POST',
 				path: `/v1/bookings/${operation}`,
 				body: clean({
-					code: text('code'),
-					phone: text('phone'),
+					...(context.getNodeParameter('findBy', i, 'code') === 'phone'
+						? { phone: text('phone') }
+						: { code: text('code') }),
 					...moved,
 					calendar_id: options.calendarId,
 					call_id: options.callId,
@@ -761,7 +807,6 @@ function build(
 					to: filters.to,
 					status: filters.status,
 					phone: filters.phone,
-					limit: context.getNodeParameter('limit', i, 50),
 				}),
 			};
 		}
@@ -784,7 +829,6 @@ function build(
 				qs: clean({
 					calendar_id: filters.calendarId,
 					days: filters.days,
-					limit: context.getNodeParameter('limit', i, 50),
 				}),
 			};
 		}
@@ -816,6 +860,21 @@ function build(
 		{ itemIndex: i },
 	);
 }
+
+// Operations that can return a refusal (with its sentence for the caller) as data.
+const REFUSABLE = new Set([
+	'availability.get',
+	'booking.create',
+	'booking.find',
+	'booking.reschedule',
+	'booking.cancel',
+]);
+
+// Lists the API returns in pages, with Return All and Limit in the node.
+const PAGED = new Set(['booking.getAll', 'call.getMissed']);
+
+// The API returns at most this many entries in one page.
+const PAGE_SIZE = 200;
 
 // One list in the answer becomes one item each, so the next node can loop over them.
 const LISTS: Record<string, string> = {
@@ -891,30 +950,52 @@ export class Saybooked implements INodeType {
 				const resource = this.getNodeParameter('resource', i) as string;
 				const operation = this.getNodeParameter('operation', i) as string;
 				const request = build(this, resource, operation, i);
-
-				const response = (await this.helpers.httpRequestWithAuthentication.call(
-					this,
-					'saybookedApi',
-					{
+				const list = LISTS[`${resource}.${operation}`];
+				const send = async (qs?: IDataObject) =>
+					(await this.helpers.httpRequestWithAuthentication.call(this, 'saybookedApi', {
 						method: request.method,
 						url: `${BASE_URL}${request.path}`,
 						body: request.body,
-						qs: request.qs,
+						qs,
 						json: true,
 						returnFullResponse: true,
 						ignoreHttpStatusErrors: true,
-					},
-				)) as { statusCode: number; body: IDataObject };
+					})) as { statusCode: number; body: IDataObject };
+
+				// A list is fetched page by page, following the cursor, until it has enough or the list ends.
+				const paged = PAGED.has(`${resource}.${operation}`);
+				const wanted = paged
+					? (this.getNodeParameter('returnAll', i, false) as boolean)
+						? Infinity
+						: (this.getNodeParameter('limit', i, 50) as number)
+					: Infinity;
+				const entries: IDataObject[] = [];
+				let cursor: string | undefined;
+				let response: { statusCode: number; body: IDataObject };
+				for (;;) {
+					const qs = paged
+						? { ...request.qs, limit: Math.min(PAGE_SIZE, wanted - entries.length), cursor }
+						: request.qs;
+					response = await send(qs ? clean(qs) : undefined);
+					const page = (response.body ?? {}) as IDataObject;
+					if (response.statusCode >= 400 || !list || !Array.isArray(page[list])) break;
+					entries.push(...(page[list] as IDataObject[]));
+					cursor = typeof page.next_cursor === 'string' ? page.next_cursor : undefined;
+					if (!cursor || entries.length >= wanted) break;
+				}
 
 				const body = (response.body ?? {}) as IDataObject;
-				const list = LISTS[`${resource}.${operation}`];
 				if (response.statusCode >= 400) {
 					const error = (body.error ?? {}) as IDataObject;
+					const options = REFUSABLE.has(`${resource}.${operation}`)
+						? (this.getNodeParameter('options', i, {}) as IDataObject)
+						: undefined;
 					const refusal =
+						options !== undefined &&
 						response.statusCode < 500 &&
 						![401, 403, 429].includes(response.statusCode) &&
 						typeof error.say === 'string' &&
-						(this.getNodeParameter('refusalsAsData', i, false) as boolean);
+						options.refusalsAsData !== false;
 					if (refusal) {
 						out.push({ json: { ok: false, ...body }, pairedItem: { item: i } });
 					} else {
@@ -926,7 +1007,7 @@ export class Saybooked implements INodeType {
 						});
 					}
 				} else if (list && Array.isArray(body[list])) {
-					for (const entry of body[list] as IDataObject[]) {
+					for (const entry of entries.slice(0, wanted === Infinity ? undefined : wanted)) {
 						out.push({ json: entry, pairedItem: { item: i } });
 					}
 				} else {

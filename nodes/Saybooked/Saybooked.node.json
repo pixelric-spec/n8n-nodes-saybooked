@@ -2,11 +2,19 @@
 	"node": "n8n-nodes-saybooked.saybooked",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
-	"categories": ["Productivity", "Communication"],
-	"subcategories": {
-		"Productivity": ["Scheduling"]
-	},
-	"alias": ["booking", "appointment", "calendar", "voice agent", "receptionist", "retell", "vapi"],
+	"categories": [
+		"Productivity",
+		"Communication"
+	],
+	"alias": [
+		"booking",
+		"appointment",
+		"calendar",
+		"voice agent",
+		"receptionist",
+		"retell",
+		"vapi"
+	],
 	"resources": {
 		"credentialDocumentation": [
 			{

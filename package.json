@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-saybooked",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"description": "n8n community node for Saybooked: let a voice agent book, move and cancel appointments in Google Calendar and Outlook from the caller's own words.",
 	"license": "MIT",
 	"homepage": "https://saybooked.com",

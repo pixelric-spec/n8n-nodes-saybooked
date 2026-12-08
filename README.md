@@ -69,7 +69,7 @@ Every answer has a `say` field: a sentence your agent can read to the caller, in
 
 ### Refusals are data, not errors
 
-When a request is refused (the time is taken, the day can be read two ways, no booking was found), a voice agent still needs something to say. With **Return Refusals as Data** switched on, which is the default, the node returns the refusal with `ok: false` and its sentence:
+When a request is refused (the time is taken, the day can be read two ways, no booking was found), a voice agent still needs something to say. With **Return Refusals as Data** (under Options) switched on, which is the default, the node returns the refusal with `ok: false` and its sentence:
 
 ```json
 {
